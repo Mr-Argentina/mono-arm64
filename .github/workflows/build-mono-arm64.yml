@@ -19,16 +19,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y autoconf automake libtool libtool-bin build-essential unzip wget perl python2 cmake libncurses5
 
-      - name: Download Android NDK r16b
+      - name: Download Android NDK r10e
         run: |
-          wget -q https://dl.google.com/android/repository/android-ndk-r16b-linux-x86_64.zip
-          unzip -q android-ndk-r16b-linux-x86_64.zip
-          rm android-ndk-r16b-linux-x86_64.zip
+          wget -q https://google.com
+          unzip -q android-ndk-r10e-linux-x86_64.zip
+          rm android-ndk-r10e-linux-x86_64.zip
 
       - name: Build Mono using Unity official script
         run: |
-          echo "r10e (64-bit)" > "$GITHUB_WORKSPACE/android-ndk-r16b/RELEASE.TXT"
-          export ANDROID_NDK_ROOT="$GITHUB_WORKSPACE/android-ndk-r16b"
+          export ANDROID_NDK_ROOT="$GITHUB_WORKSPACE/android-ndk-r10e"
           perl external/buildscripts/build_runtime_android.pl --arch=arm64 --build-mode=release
 
       - name: Upload libmono.so Artifact
