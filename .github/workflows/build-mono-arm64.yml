@@ -51,6 +51,7 @@ jobs:
           ./autogen.sh \
             --host=aarch64-linux-android \
             --disable-mcs-build \
+            --enable-nls=no \
             --with-gc=included \
             --with-tls=pthread \
             --with-sigaltstack=no \
