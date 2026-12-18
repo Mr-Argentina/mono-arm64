@@ -1,0 +1,69 @@
+name: Build libmono.so ARM64
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android-arm64:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: unity-2018.2
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool build-essential unzip wget perl python2
+
+      - name: Download Android NDK r16b
+        run: |
+          wget -q https://dl.google.com/android/repository/android-ndk-r16b-linux-x86_64.zip
+
+          unzip -q android-ndk-r16b-linux-x86_64.zip
+          rm android-ndk-r16b-linux-x86_64.zip
+
+      - name: Build Standalone Toolchain ARM64
+        run: |
+          python2 $GITHUB_WORKSPACE/android-ndk-r16b/build/tools/make_standalone_toolchain.py \
+            --arch arm64 \
+            --api 21 \
+            --install-dir $GITHUB_WORKSPACE/toolchain-arm64
+
+      - name: Configure and Build libmono.so
+        run: |
+          export PATH="$GITHUB_WORKSPACE/toolchain-arm64/bin:$PATH"
+          export CC=aarch64-linux-android-clang
+          export CXX=aarch64-linux-android-clang++
+          export AR=aarch64-linux-android-ar
+          export AS=aarch64-linux-android-as
+          export LD=aarch64-linux-android-ld
+          export RANLIB=aarch64-linux-android-ranlib
+          export STRIP=aarch64-linux-android-strip
+          export CFLAGS="-DANDROID -DPLATFORM_ANDROID -DLINUX -D__linux__ -DHAVE_USR_ARCHIVE_DIR -fPIC -O2"
+          export CXXFLAGS="$CFLAGS"
+          export LDFLAGS="-Wl,--export-dynamic -llog -lm -ldl"
+
+          ./autogen.sh \
+            --host=aarch64-linux-android \
+            --disable-mcs-build \
+            --with-gc=included \
+            --with-tls=pthread \
+            --with-sigaltstack=no \
+            --with-static_mono=no \
+            --with-shared_mono=yes \
+            --enable-minimal=profiler,logging,full_messages,reflection_emit,reflection_emit_save \
+            --prefix=$GITHUB_WORKSPACE/out
+
+          make -j$(nproc)
+          make install
+          aarch64-linux-android-strip $GITHUB_WORKSPACE/out/lib/libmono-2.0.so || true
+
+      - name: Upload libmono.so Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: libmono-arm64-unity2018.2
+          path: out/lib/libmono*.so*
