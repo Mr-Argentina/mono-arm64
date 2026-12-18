@@ -14,10 +14,15 @@ jobs:
           ref: unity-main
           submodules: recursive
 
-      - name: Install build dependencies
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: unity-main
+          fetch-depth: 1
+
+      - name: Init essential submodules only
         run: |
-          sudo apt-get update
-          sudo apt-get install -y autoconf automake libtool libtool-bin build-essential unzip wget perl python3 cmake libncurses5
+          git submodule update --init --depth 1 external/bdwgc external/corert
 
       - name: Setup Android NDK r19c
         uses: nttld/setup-ndk@v1
