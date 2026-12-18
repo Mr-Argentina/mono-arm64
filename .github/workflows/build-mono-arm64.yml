@@ -11,28 +11,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: unity-2018.4
+          ref: unity-2021.3
           submodules: recursive
 
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y autoconf automake libtool libtool-bin build-essential unzip wget perl python2 cmake libncurses5
+          sudo apt-get install -y autoconf automake libtool libtool-bin build-essential unzip wget perl python3 cmake libncurses5
 
-      - name: Download Android NDK r10e
-        run: |
-          wget -q https://dl.google.com/android/repository/android-ndk-r10e-linux-x86_64.zip
-          unzip -q android-ndk-r10e-linux-x86_64.zip
-          rm android-ndk-r10e-linux-x86_64.zip
+      - name: Setup Android NDK r19c
+        uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r19c
 
-      - name: Build Mono using Unity official script
+      - name: Build Mono ARM64 using Unity official script
         run: |
-          echo "r10e (64-bit)" > "$GITHUB_WORKSPACE/android-ndk-r10e/RELEASE.TXT"
-          export ANDROID_NDK_ROOT="$GITHUB_WORKSPACE/android-ndk-r10e"
+          export ANDROID_NDK_ROOT="${{ steps.setup-ndk.outputs.ndk-path }}"
           perl external/buildscripts/build_runtime_android.pl --arch=arm64 --build-mode=release
 
       - name: Upload libmono.so Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: libmono-arm64-unity2018.4
-          path: builds/embedruntimes/android/arm64/*.so
+          name: libmono-arm64
+          path: builds/embedruntimes/android/**/*.so
