@@ -17,6 +17,7 @@ jobs:
       - name: Init essential submodules only
         run: |
           git submodule update --init --depth 1 external/bdwgc external/corert
+          rm -f .gitmodules
 
       - name: Install build dependencies
         run: |
@@ -50,6 +51,7 @@ jobs:
             --disable-mcs-build \
             --enable-nls=no \
             --enable-llvm=no \
+            --enable-btls=no \
             --with-gc=included \
             --with-tls=pthread \
             --with-sigaltstack=no \
