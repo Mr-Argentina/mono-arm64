@@ -43,7 +43,7 @@ jobs:
           export STRIP="$NDK_BIN/aarch64-linux-android-strip"
           export CFLAGS="-DANDROID -DPLATFORM_ANDROID -DLINUX -D__linux__ -DHAVE_USR_ARCHIVE_DIR -fPIC -O2"
           export CXXFLAGS="$CFLAGS"
-          export LDFLAGS="-Wl,--export-dynamic -llog -lm -ldl"
+          export LDFLAGS="-Wl,--export-dynamic -llog -lm -ldl -lz"
 
           ./autogen.sh \
             --host=aarch64-linux-android \
