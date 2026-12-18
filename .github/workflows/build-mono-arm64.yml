@@ -50,6 +50,7 @@ jobs:
 
           ./autogen.sh \
             --host=aarch64-linux-android \
+            --build=x86_64-pc-linux-gnu \
             --disable-mcs-build \
             --enable-nls=no \
             --with-gc=included \
@@ -58,7 +59,8 @@ jobs:
             --with-static_mono=no \
             --with-shared_mono=yes \
             --enable-minimal=profiler,logging,full_messages,reflection_emit,reflection_emit_save \
-            --prefix=$GITHUB_WORKSPACE/out
+            --prefix=$GITHUB_WORKSPACE/out \
+            mono_cv_uscore=no
 
           make -j$(nproc)
           make install
