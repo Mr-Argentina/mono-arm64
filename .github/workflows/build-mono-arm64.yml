@@ -27,6 +27,7 @@ jobs:
 
       - name: Build Mono using Unity official script
         run: |
+          echo "r10e (64-bit)" > "$GITHUB_WORKSPACE/android-ndk-r16b/RELEASE.TXT"
           export ANDROID_NDK_ROOT="$GITHUB_WORKSPACE/android-ndk-r16b"
           perl external/buildscripts/build_runtime_android.pl --arch=arm64 --build-mode=release
 
