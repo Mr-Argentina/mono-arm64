@@ -21,7 +21,7 @@ jobs:
 
       - name: Download Android NDK r16b
         run: |
-          wget -q https://google.com
+          wget -q https://dl.google.com/android/repository/android-ndk-r16b-linux-x86_64.zip
           unzip -q android-ndk-r16b-linux-x86_64.zip
           rm android-ndk-r16b-linux-x86_64.zip
 
