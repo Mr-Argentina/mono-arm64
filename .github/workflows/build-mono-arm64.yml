@@ -33,7 +33,8 @@ jobs:
       - name: Build Mono ARM64 using Unity official script
         run: |
           export ANDROID_NDK_ROOT="${{ steps.setup-ndk.outputs.ndk-path }}"
-          perl external/buildscripts/build_runtime_android.pl --arch=arm64 --build-mode=release
+          perl external/buildscripts/build_runtime_android.pl --help || true
+          perl external/buildscripts/build_runtime_android.pl --abi=arm64-v8a --configuration=release
 
       - name: Upload libmono.so Artifact
         uses: actions/upload-artifact@v4
