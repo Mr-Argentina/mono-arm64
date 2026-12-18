@@ -17,7 +17,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y autoconf automake libtool build-essential unzip wget perl python2
+          sudo apt-get install -y autoconf automake libtool libtool-bin build-essential unzip wget perl python2 cmake
 
       - name: Download Android NDK r16b
         run: |
