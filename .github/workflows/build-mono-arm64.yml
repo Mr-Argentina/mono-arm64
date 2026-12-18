@@ -21,54 +21,17 @@ jobs:
 
       - name: Download Android NDK r16b
         run: |
-          wget -q https://dl.google.com/android/repository/android-ndk-r16b-linux-x86_64.zip
-
+          wget -q https://google.com
           unzip -q android-ndk-r16b-linux-x86_64.zip
           rm android-ndk-r16b-linux-x86_64.zip
 
-      - name: Build Standalone Toolchain ARM64
+      - name: Build Mono using Unity official script
         run: |
-          python2 $GITHUB_WORKSPACE/android-ndk-r16b/build/tools/make_standalone_toolchain.py \
-            --arch arm64 \
-            --api 21 \
-            --install-dir $GITHUB_WORKSPACE/toolchain-arm64
-
-      - name: Configure and Build libmono.so
-        run: |
-          export TOOLCHAIN="$GITHUB_WORKSPACE/toolchain-arm64"
-          export PATH="$TOOLCHAIN/bin:$PATH"
-          export CC="$TOOLCHAIN/bin/aarch64-linux-android-clang"
-          export CXX="$TOOLCHAIN/bin/aarch64-linux-android-clang++"
-          export AR="$TOOLCHAIN/bin/aarch64-linux-android-ar"
-          export AS="$TOOLCHAIN/bin/aarch64-linux-android-as"
-          export LD="$TOOLCHAIN/bin/aarch64-linux-android-ld"
-          export RANLIB="$TOOLCHAIN/bin/aarch64-linux-android-ranlib"
-          export STRIP="$TOOLCHAIN/bin/aarch64-linux-android-strip"
-          export CFLAGS="--sysroot=$TOOLCHAIN/sysroot -DANDROID -DPLATFORM_ANDROID -DLINUX -D__linux__ -DHAVE_USR_ARCHIVE_DIR -fPIC -O2"
-          export CXXFLAGS="$CFLAGS"
-          export LDFLAGS="--sysroot=$TOOLCHAIN/sysroot -pie -llog -lm -ldl"
-
-          ./autogen.sh \
-            --host=aarch64-linux-gnu \
-            --build=x86_64-pc-linux-gnu \
-            --disable-mcs-build \
-            --enable-nls=no \
-            --enable-llvm=no \
-            --with-gc=included \
-            --with-tls=pthread \
-            --with-sigaltstack=no \
-            --with-static_mono=no \
-            --with-shared_mono=yes \
-            --enable-minimal=profiler,logging,full_messages,reflection_emit,reflection_emit_save \
-            --prefix=$GITHUB_WORKSPACE/out \
-            mono_cv_uscore=no
-
-          make -j$(nproc)
-          make install
-          $STRIP $GITHUB_WORKSPACE/out/lib/libmono-2.0.so || true
+          export ANDROID_NDK_ROOT="$GITHUB_WORKSPACE/android-ndk-r16b"
+          perl external/buildscripts/build_runtime_android.pl --arch=arm64 --build-mode=release
 
       - name: Upload libmono.so Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: libmono-arm64-unity2018.2
-          path: out/lib/libmono*.so*
+          name: libmono-arm64-unity2018.4
+          path: builds/embedruntimes/android/arm64/*.so
