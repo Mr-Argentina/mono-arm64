@@ -53,6 +53,8 @@ jobs:
             --build=x86_64-pc-linux-gnu \
             --disable-mcs-build \
             --enable-nls=no \
+            --enable-llvm=no \
+            --with-jit=yes \
             --with-gc=included \
             --with-tls=pthread \
             --with-sigaltstack=no \
